@@ -37,12 +37,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: mcmonkeyprojects/SwarmUI
-          ref: d9ecb52dfd4e147c4f2dc90440331e8dea4036a7
+          ref: 8cc4624991cc9b3d0d5f5d272f2ec62b74538693
           path: ext/vendor/SwarmUI
       - uses: actions/checkout@v7
         with:
           repository: mcmonkeyprojects/SwarmUI
-          ref: d9ecb52dfd4e147c4f2dc90440331e8dea4036a7
+          ref: 8cc4624991cc9b3d0d5f5d272f2ec62b74538693
           path: host/SwarmUI
       - uses: actions/checkout@v7
         with:

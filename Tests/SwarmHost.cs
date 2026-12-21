@@ -11,10 +11,8 @@ internal static class SwarmHost
     /// <summary>A PNG of one gray level, base64.</summary>
     public static string Png(byte gray, int width = 1, int height = 1)
     {
-        using SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgba32> image = new(width, height, new SixLabors.ImageSharp.PixelFormats.Rgba32(gray, gray, gray, 255));
-        using MemoryStream stream = new();
-        SixLabors.ImageSharp.ImageExtensions.SaveAsPng(image, stream);
-        return Convert.ToBase64String(stream.ToArray());
+        using ImageMagick.MagickImage image = new(new ImageMagick.MagickColor($"#{gray:X2}{gray:X2}{gray:X2}"), (uint)width, (uint)height);
+        return Convert.ToBase64String(image.ToByteArray(ImageMagick.MagickFormat.Png));
     }
 
     /// <summary>A black 1x1 PNG, base64.</summary>

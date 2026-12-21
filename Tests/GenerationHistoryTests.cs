@@ -66,8 +66,9 @@ public class GenerationHistoryTests : IDisposable
 
     private static (int Width, int Height) Dimensions(string base64)
     {
-        using SixLabors.ImageSharp.Image image = SixLabors.ImageSharp.Image.Load(Convert.FromBase64String(base64));
-        return (image.Width, image.Height);
+        ImageMagick.MagickImageInfo image = new(Convert.FromBase64String(base64));
+        Xunit.Assert.Equal(ImageMagick.MagickFormat.Jpeg, image.Format);
+        return ((int)image.Width, (int)image.Height);
     }
 
     [Xunit.Fact]

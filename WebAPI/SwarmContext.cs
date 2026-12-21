@@ -1,4 +1,5 @@
 using System.Globalization;
+using ImageMagick;
 using Newtonsoft.Json.Linq;
 using SwarmUI.Accounts;
 using SwarmUI.Core;
@@ -129,15 +130,20 @@ public static class SwarmContext
         }
     }
 
-    /// <summary>The MIME type of Prompt Image <paramref name="index"/>'s bytes, read from its encoded header by ImageSharp: SwarmUI labels a Prompt Image from its data-URL prefix, or as PNG without one, and never checks the bytes (ImageFile.cs:29-39). Throws <see cref="ArgumentException"/> when the bytes are not an image ImageSharp can identify.</summary>
+    /// <summary>The MIME type of Prompt Image <paramref name="index"/>'s bytes, read from its encoded header by Magick.NET: SwarmUI labels a Prompt Image from its data-URL prefix, or as PNG without one, and never checks the bytes (ImageFile.cs:29-39). Throws <see cref="ArgumentException"/> when the bytes are not an image Magick.NET can identify.</summary>
     private static string ImageMimeType(byte[] bytes, int index)
     {
         try
         {
-            SixLabors.ImageSharp.ImageInfo info = SixLabors.ImageSharp.Image.Identify(bytes);
-            return info.Metadata.DecodedImageFormat?.DefaultMimeType ?? throw new ArgumentException($"Prompt Image {index + 1} has no identifiable image format.");
+            MagickImageInfo info = new(bytes);
+            string mime = MagickFormatInfo.Create(info.Format)?.MimeType;
+            if (mime?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) != true)
+            {
+                throw new ArgumentException($"Prompt Image {index + 1} has no identifiable image format.");
+            }
+            return mime;
         }
-        catch (Exception ex) when (ex is SixLabors.ImageSharp.ImageFormatException or NotSupportedException)
+        catch (MagickException ex)
         {
             throw new ArgumentException($"Prompt Image {index + 1} is not image data: {ex.Message}", ex);
         }

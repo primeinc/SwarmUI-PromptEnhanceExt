@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
+using ImageMagick;
 using LiteDB;
 using Newtonsoft.Json.Linq;
-using SixLabors.ImageSharp.Processing;
 using SwarmUI.Accounts;
 using SwarmUI.Core;
 using SwarmUI.Media;
@@ -251,17 +251,18 @@ public static class GenerationHistory
     /// <summary>JPEG bytes of <paramref name="image"/> with the longest edge at most <see cref="MaxStoredEdge"/>, encoded once with SwarmUI's JPEG helper.</summary>
     private static byte[] StoredJpeg(ImageFile image)
     {
-        SixLabors.ImageSharp.Image source = image.ToIS;
-        int longest = Math.Max(source.Width, source.Height);
+        IMagickImage<ushort> source = image.ToMagick;
+        uint longest = Math.Max(source.Width, source.Height);
         if (longest <= MaxStoredEdge)
         {
-            return ImageFile.ISImgToJpgBytes(source);
+            return ImageFile.MagickImageToJpgBytes(source);
         }
         double scale = (double)MaxStoredEdge / longest;
         int width = Math.Max(1, (int)Math.Round(source.Width * scale));
         int height = Math.Max(1, (int)Math.Round(source.Height * scale));
-        using SixLabors.ImageSharp.Image resized = source.Clone(i => i.Resize(width, height));
-        return ImageFile.ISImgToJpgBytes(resized);
+        using IMagickImage<ushort> resized = source.Clone();
+        resized.Resize(new MagickGeometry((uint)width, (uint)height) { IgnoreAspectRatio = true });
+        return ImageFile.MagickImageToJpgBytes(resized);
     }
 
     /// <summary>Records one prepared request, unless the user's history was forgotten since it was prepared, and prunes the user's history to <see cref="MaxRequestsPerUser"/>.
