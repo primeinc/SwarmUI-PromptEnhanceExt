@@ -53,4 +53,8 @@
         <Compile Include="vendor/SwarmUI/src/GlobalSuppressions.cs" Link="GlobalSuppressions.cs" />
         <Compile Include="vendor/SwarmUI/src/GlobalUsings.cs" Link="GlobalUsings.cs" />
     </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+    </ItemGroup>
 </Project>
